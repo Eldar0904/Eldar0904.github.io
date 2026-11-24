@@ -1,0 +1,5 @@
+import {env} from 'cloudflare:workers';
+import {isOwner} from '../../../lib/owner';
+export const dynamic='force-dynamic';
+const cell=(v:unknown)=>{let s=String(v??'');if(/^[\s]*[=+@-]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'};
+export async function GET(){if(!await isOwner())return new Response('Owner access required',{status:403,headers:{'Cache-Control':'no-store'}});if(!env.DB)return new Response('Signup database unavailable',{status:503});const r=await env.DB.prepare('SELECT email,interest,choice,source,medium,campaign,created_at,consent_version FROM waitlist ORDER BY created_at DESC').all();const keys=['email','interest','choice','source','medium','campaign','created_at','consent_version'];const csv=[keys.map(cell).join(','),...r.results.map(row=>keys.map(k=>cell(row[k])).join(','))].join('\r\n');return new Response('\uFEFF'+csv,{headers:{'Content-Type':'text/csv; charset=utf-8','Content-Disposition':'attachment; filename="chronicle-waitlist.csv"','Cache-Control':'no-store'}})}

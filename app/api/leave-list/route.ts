@@ -1,0 +1,3 @@
+import {env} from 'cloudflare:workers';
+import {hash} from '../waitlist/route';
+export async function POST(request:Request){if(request.headers.get('origin')!==new URL(request.url).origin)return new Response('Invalid origin',{status:403});if(!env.DB)return new Response('Unavailable',{status:503});const raw=await request.text();if(raw.length>256)return new Response('Invalid link',{status:400});let token;try{token=JSON.parse(raw).token}catch{return new Response('Invalid link',{status:400})}if(typeof token!=='string'||!/^[a-f0-9-]{72}$/.test(token))return new Response('Invalid link',{status:400});await env.DB.prepare('DELETE FROM waitlist WHERE removal_hash=?').bind(await hash(token)).run();return Response.json({ok:true},{headers:{'Cache-Control':'no-store'}})}
