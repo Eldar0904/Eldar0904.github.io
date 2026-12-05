@@ -1,27 +1,39 @@
 # Chronicle landing page
 
-Public marketing and waitlist site. The Cairo game prototype remains a separate project.
+The public landing page for Chronicle, served at **https://eldar0904.github.io/**. The playable app is a separate project at https://eldar0904.github.io/chronicle-history/.
 
-## Run
+It is a static site: React and Vite, built to plain files and published by GitHub Pages. There is no server or database.
 
-Use the Sites build helpers. `npm run dev -- --port 5175 --hostname 127.0.0.1` runs the local preview. The D1 migration under `drizzle/` must be applied to local preview state first. Hosted migrations are applied by Sites on publication.
+## Run locally
 
-## Signups
+```
+npm install
+npm run dev
+```
 
-`/api/waitlist` validates consent and email, prevents duplicates, limits repeated submissions by an hourly IP hash, and stores signups in D1. It saves the optional preferred setting, sample decision, and `utm_source`, `utm_medium`, `utm_campaign` labels. A new signup receives a private removal link; the database stores only its hash. `/api/leave-list` accepts that token to delete the signup.
+`npm run build` type-checks and writes the site to `dist/`. `npm run preview` serves that build.
 
-`/admin` requires ChatGPT sign-in and an email matching the server-only `OWNER_EMAIL` setting. `/api/admin/export` enforces the same restriction and escapes CSV formula prefixes. No email provider is configured: invitations and confirmation emails are not sent automatically. Export the list to an appropriate mailing tool when ready. Preserve consent and provide unsubscribe handling before sending.
+## Publishing
 
-Production `OWNER_EMAIL` is configured as a Sites secret. Local `.dev.vars` is ignored. Local test identities and signup data are not deployed.
+Pushing to `main` runs `.github/workflows/pages.yml`, which builds the site and publishes `dist/` to GitHub Pages. In the repository's **Settings → Pages**, the source must be set to **GitHub Actions**.
 
-## Attribution
+## Playtest list signups
 
-Use advertising links such as `/?utm_source=instagram&utm_medium=reel&utm_campaign=historical_choices`. Attribution is attached to signups only. No page-view, impression or conversion-rate analytics are installed.
+Signups go to [Buttondown](https://buttondown.com). Set your Buttondown username in `src/config.ts`. Until it is set, the form shows "Signups open soon" instead of posting anywhere.
 
-## Checks
+The form is a normal HTML form post to Buttondown's embed endpoint that opens in a new tab, as Buttondown requires (it may show a CAPTCHA or an error page). Check the endpoint against **Settings → Embedding** in your Buttondown account.
 
-`npx tsc --noEmit` checks types. With the local server and migrations available, `node scripts/check-waitlist.mjs` tests validation, origin protection, anonymous export rejection, duplicate handling and removal using synthetic addresses.
+Each signup sends:
 
-## Artwork and historical content
+- `email`
+- `tag`: the chosen historical setting, if any. Buttondown creates the tag on first use.
+- `metadata__utm_source`, `metadata__utm_medium`, `metadata__utm_campaign`: campaign labels from the visit's address, if present. The app's debrief links use these.
+- `metadata__sample_choice`: the sample decision the visitor picked, if any.
 
-`public/assets/cairo.png` reuses the built-in-imagegen illustration from the Cairo prototype. It is an artistic interpretation, not a checked reconstruction. The initial sourced context comes from Egypt's Ministry of Tourism and Antiquities, Ashmolean Museum, and The Metropolitan Museum of Art. Fictional choices and future app features are identified on the page. Arabic primary-source research and specialist review remain future editorial work.
+Buttondown's docs say custom subscribe-form fields may need to be defined in its dashboard first. Confirmation emails and unsubscribe handling are Buttondown's.
+
+## Pages
+
+- `index.html` + `src/`: the landing page. Text lives in data lists at the top of `src/Landing.tsx`.
+- `privacy/index.html`: the playtest list privacy notice.
+- `public/assets/`: artwork and the app screenshot. The Cairo artwork is an artistic interpretation, not a checked reconstruction.
