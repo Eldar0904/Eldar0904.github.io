@@ -36,4 +36,6 @@ Buttondown's docs say custom subscribe-form fields may need to be defined in its
 
 - `index.html` + `src/`: the landing page. Text lives in data lists at the top of `src/Landing.tsx`.
 - `privacy/index.html`: the playtest list privacy notice.
-- `public/assets/`: artwork and the app screenshot. The Cairo artwork is an artistic interpretation, not a checked reconstruction.
+- `public/assets/`: the app screenshot (`app-home.webp`, taken from the live app at 500 × 1040, scale 1.5) and the Cairo artwork used as the link-preview image. The Cairo artwork is an artistic interpretation, not a checked reconstruction.
+
+The page uses the app's "tiles of empire" look: a light page, with each period's colours and decorative pattern in `periods` at the top of `src/Landing.tsx`. Keep those palettes and the list of cases in step with `content/index.ts` in the app repository.

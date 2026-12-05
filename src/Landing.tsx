@@ -37,24 +37,52 @@ const choices = [
   },
 ];
 
-const journeys = [
-  {
-    year: '762',
-    city: 'Baghdad',
-    era: 'Iraq · The Abbasid era',
-    title: 'The Round City',
-    body: 'Advise the caliph al-Manṣūr on a new capital, built to show that a dynasty had come to stay. Walls or room to grow?',
-    status: 'Draft episode',
-  },
-  {
-    year: '969',
-    city: 'Cairo',
-    era: 'Egypt · The Fatimid era',
-    title: 'The founding',
-    body: 'Weigh a new seat of power against the busy city of Fustat beside it. Divide a budget and give your counsel.',
-    status: 'Playable',
-  },
+/**
+ * A period's look, matching the app (content/index.ts in chronicle-history).
+ * The colours are inspired by each period's art: a design choice, not a historical claim.
+ */
+type Palette = {tile: string; ink: string; accent: string; pattern: 'star' | 'diamond' | 'ring'};
+
+/** A decorative lattice as a repeating SVG background. Not a historical design. */
+function patternUrl(kind: Palette['pattern'], color: string, strength = .35) {
+  const shapes = {
+    star: '<rect x="11.5" y="11.5" width="21" height="21"/><rect x="11.5" y="11.5" width="21" height="21" transform="rotate(45 22 22)"/>',
+    diamond: '<path d="M22 0 44 22 22 44 0 22Z"/>',
+    ring: '<circle cx="22" cy="22" r="19"/><circle cx="0" cy="0" r="19"/><circle cx="44" cy="0" r="19"/><circle cx="0" cy="44" r="19"/><circle cx="44" cy="44" r="19"/>',
+  };
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44"><g fill="none" stroke="${color}" stroke-width="1.5" opacity="${strength}">${shapes[kind]}</g></svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+}
+const tileStyle = (p: Palette, strength?: number) => ({backgroundColor: p.tile, backgroundImage: patternUrl(p.pattern, p.accent, strength), color: p.ink});
+
+type Case = {city: string; year: string; title: string; body: string; draft: boolean};
+type Period = {id: string; name: string; years: string; palette: Palette; cases: Case[]};
+
+/** The periods and cases in the app, in historical order. Periods without cases are "coming soon". */
+const periods: Period[] = [
+  {id: 'umayyad', name: 'Umayyad Caliphate', years: '661–750', palette: {tile: '#1d5c4a', ink: '#f6ecd2', accent: '#d9b45a', pattern: 'star'}, cases: [
+    {city: 'Jerusalem', year: '691', title: 'The Dome of the Rock', body: 'A caliph builds in a city of churches. What should the building say, and to whom?', draft: true},
+    {city: 'Damascus', year: '696–699', title: 'Coins without pictures', body: 'Should money carry a ruler’s figure, familiar old designs, or only words?', draft: true},
+    {city: 'Damascus', year: 'c. 700', title: 'The language of the records', body: 'Switch government records to Arabic, and decide what happens to the clerks.', draft: true},
+    {city: 'Damascus', year: '706', title: 'The Great Mosque', body: 'A capital’s great mosque, on a site Christians still use.', draft: true},
+  ]},
+  {id: 'abbasid', name: 'Abbasid Caliphate', years: '750–1258', palette: {tile: '#262422', ink: '#efe2bf', accent: '#c9a45c', pattern: 'diamond'}, cases: [
+    {city: 'Baghdad', year: '762', title: 'The Round City', body: 'Advise al-Manṣūr on a new capital, built to show that a dynasty had come to stay. Walls or room to grow?', draft: true},
+  ]},
+  {id: 'fatimid', name: 'Fatimid Caliphate', years: '909–1171', palette: {tile: '#eef3ec', ink: '#174a3c', accent: '#2f7a62', pattern: 'ring'}, cases: [
+    {city: 'Cairo', year: '969', title: 'The founding', body: 'Weigh a new seat of power against the busy city of Fustat beside it.', draft: false},
+  ]},
+  {id: 'seljuk', name: 'Seljuk Empire', years: '1037–1194', palette: {tile: '#1f6f74', ink: '#f4ead6', accent: '#8fd3cf', pattern: 'star'}, cases: []},
+  {id: 'ayyubid', name: 'Ayyubid Sultanate', years: '1171–1260', palette: {tile: '#c99a45', ink: '#2b1d0e', accent: '#7a5520', pattern: 'diamond'}, cases: []},
+  {id: 'mamluk', name: 'Mamluk Sultanate', years: '1250–1517', palette: {tile: '#3a3f4a', ink: '#f1e7d2', accent: '#d0b07a', pattern: 'ring'}, cases: []},
+  {id: 'ottoman', name: 'Ottoman Empire', years: 'c. 1300–1922', palette: {tile: '#1f4f8f', ink: '#f5efe3', accent: '#e0665a', pattern: 'star'}, cases: []},
 ];
+const UMAYYAD = periods[0].palette;
+const caseCount = periods.reduce((n, p) => n + p.cases.length, 0);
+const openPeriods = periods.filter(p => p.cases.length).length;
+const WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
+/** Small counts spelled out, as at the start of a sentence. */
+const say = (n: number) => WORDS[n] ?? String(n);
 
 const steps = [
   {title: 'Enter the moment', body: 'An illustrated scene sets out the place, the people and what is at stake.'},
@@ -70,6 +98,13 @@ const labels = [
 ] as const;
 
 const sources = [
+  {group: 'Umayyad cases · 691–706', items: [
+    {name: 'Encyclopaedia Britannica: Dome of the Rock', url: 'https://www.britannica.com/topic/Dome-of-the-Rock'},
+    {name: 'Encyclopaedia Britannica: Coin, Islamic coins', url: 'https://www.britannica.com/money/coin/Coins-of-Asia'},
+    {name: 'Encyclopaedia Britannica: ʿAbd al-Malik', url: 'https://www.britannica.com/biography/Abd-al-Malik-Umayyad-caliph'},
+    {name: 'Encyclopaedia Britannica: Great Mosque of Damascus', url: 'https://www.britannica.com/topic/Great-Mosque-of-Damascus'},
+    {name: 'Encyclopaedia Britannica: Umayyad dynasty', url: 'https://www.britannica.com/topic/Umayyad-dynasty-Islamic-history'},
+  ]},
   {group: 'Cairo · 969', items: [
     {name: 'Egypt’s Ministry of Tourism and Antiquities', url: 'https://egymonuments.gov.eg/en/historical-periods/fatimids-dynasty/'},
     {name: 'Ashmolean Museum', url: 'https://islamicceramics.ashmolean.org/Fatimids/history.htm'},
@@ -84,8 +119,11 @@ const sources = [
 
 /** Sent to Buttondown as a tag. Buttondown creates a tag the first time it sees one. */
 const interests = [
-  {value: 'Cairo and the medieval Islamic world', label: 'Cairo & the medieval Islamic world'},
-  {value: 'Baghdad and the Abbasid world', label: 'Baghdad & the Abbasid world'},
+  {value: 'The Umayyads', label: 'The Umayyads: Damascus and Jerusalem'},
+  {value: 'Baghdad and the Abbasid world', label: 'Baghdad and the Abbasid world'},
+  {value: 'Cairo and the medieval Islamic world', label: 'Cairo and the Fatimids'},
+  {value: 'Seljuks, Ayyubids and Mamluks', label: 'Seljuks, Ayyubids and Mamluks'},
+  {value: 'The Ottoman Empire', label: 'The Ottoman Empire'},
   {value: 'Ancient Egypt', label: 'Ancient Egypt'},
   {value: 'Ancient Rome', label: 'Ancient Rome'},
   {value: 'Medieval Europe', label: 'Medieval Europe'},
@@ -95,9 +133,9 @@ const interests = [
 
 const faqs: {q: string; a: ReactNode}[] = [
   {q: 'Is this a game or a history lesson?', a: 'A story you take part in. You make decisions inside a real historical moment, then compare your thinking with the record. The learning comes from the comparison.'},
-  {q: 'Do I need to know history already?', a: 'No. Each episode gives you the context you need. Curiosity is enough.'},
-  {q: 'Can I play it now?', a: <>Yes. The <a href={APP_URL} target="_blank" rel="noopener noreferrer">browser preview</a> has two episodes: Cairo · 969 and a draft Baghdad · 762. On iPhone, open it in Safari and add it to your Home Screen. Character animation and the full app are still in development.</>},
-  {q: 'Which places come next?', a: 'Not decided yet. Tell us in the signup form which history you would like to explore. It shapes what we research next.'},
+  {q: 'Do I need to know history already?', a: 'No. Each case gives you the context you need. Curiosity is enough.'},
+  {q: 'Can I play it now?', a: <>Yes. The <a href={APP_URL} target="_blank" rel="noopener noreferrer">browser preview</a> has six cases in three periods: four draft Umayyad cases, a draft Baghdad case and Cairo. Pick a period, then a case, and play them in any order. On iPhone, open it in Safari and add it to your Home Screen. Character animation, artwork for most cases and the full app are still in development.</>},
+  {q: 'Which periods come next?', a: 'The Seljuks, Ayyubids, Mamluks and Ottomans are listed as coming soon, in no fixed order. Tell us in the signup form which one you would like to explore. It shapes what we research next.'},
   {q: 'When will it launch, and what will it cost?', a: 'No release date, platforms or pricing have been announced. Joining the list is free and commits you to nothing.'},
 ];
 
@@ -121,7 +159,7 @@ function Wordmark() {
   return <a href="#" className="wordmark" aria-label="Chronicle home"><span aria-hidden="true"><Icon name="compass" /></span>chronicle<span className="brand-period">.</span></a>;
 }
 
-function PlayLink({children = 'Play the first episode', className = 'button gold'}: {children?: ReactNode; className?: string}) {
+function PlayLink({children = 'Play the preview', className = 'button primary'}: {children?: ReactNode; className?: string}) {
   return <a href={APP_URL} target="_blank" rel="noopener noreferrer" className={className}><Icon name="play" />{children}</a>;
 }
 
@@ -172,7 +210,7 @@ export default function Landing() {
       <button className="menu-toggle" aria-label="Toggle navigation" aria-expanded={menu} aria-controls="main-navigation" onClick={() => setMenu(!menu)}>{menu ? 'Close' : 'Menu'}</button>
       <nav id="main-navigation" className={menu ? 'open' : ''} aria-label="Main navigation">
         <a href="#try" onClick={close}>Try a choice</a>
-        <a href="#journeys" onClick={close}>Journeys</a>
+        <a href="#journeys" onClick={close}>Periods</a>
         <a href="#approach" onClick={close}>Our approach</a>
         <a href="#early-access" onClick={close}>Playtest list</a>
         <PlayLink className="nav-cta">Play now</PlayLink>
@@ -181,23 +219,21 @@ export default function Landing() {
 
     <main id="main">
       {/* Hero */}
-      <section className="hero" aria-labelledby="hero-title">
-        <img className="hero-art" src="/assets/cairo.webp" alt="" fetchPriority="high" />
-        <div className="hero-shade" aria-hidden="true" />
+      <section className="hero" aria-labelledby="hero-title" style={tileStyle(UMAYYAD, .28)}>
         <div className="hero-inner">
           <div className="hero-copy">
             <span className="eyebrow">An interactive history adventure</span>
             <h1 id="hero-title">Step into history.<br />Face the choices.<br /><em>Discover what really happened.</em></h1>
-            <p className="lead">Stand inside a real turning point. Weigh the advice, make the call, then see how your thinking compares with the historical record.</p>
+            <p className="lead">Choose a period, from the Umayyads to the Ottomans, and stand inside one of its turning points. Weigh the advice, make the call, then see how your thinking compares with the historical record.</p>
             <div className="hero-actions">
-              <PlayLink />
-              <a href="#early-access" className="button ghost">Join the playtest list</a>
+              <PlayLink className="button light" />
+              <a href="#early-access" className="button outline-light">Join the playtest list</a>
             </div>
             <p className="hero-note">Free · Plays in your browser · No account needed</p>
           </div>
           <figure className="phone">
             <div className="phone-frame">
-              <img src="/assets/app-home.webp" alt="The Chronicle app’s Journey screen, showing the Cairo episode and a Begin your story button" width={750} height={1560} />
+              <img src="/assets/app-home.webp" alt="The Chronicle app’s Journey screen, showing the Dome of the Rock case on a green patterned tile, with a Begin your story button" width={750} height={1560} />
             </div>
             <figcaption>The browser preview as it runs today</figcaption>
           </figure>
@@ -226,7 +262,7 @@ export default function Landing() {
                   <Label kind="imagined">Imagined outcome</Label>
                   <h3>{choices[choice].result}</h3>
                   <p>{choices[choice].consequence}</p>
-                  {!revealed ? <button type="button" className="button gold" onClick={reveal}>What really happened? <Icon name="arrow" /></button> : null}
+                  {!revealed ? <button type="button" className="button primary" onClick={reveal}>What really happened? <Icon name="arrow" /></button> : null}
                 </div>
                 {revealed ? <div className="result-card reveal" ref={revealRef} tabIndex={-1} aria-live="polite">
                   <Label kind="documented">What really happened</Label>
@@ -234,8 +270,8 @@ export default function Landing() {
                   <p>The Fatimids founded Cairo in 969, north of the existing city of Fustat. The caliph al-Muʿizz moved his court there in 973. The new court city and the established commercial centre lived alongside one another.</p>
                   <p className="fine">Your three options are teaching devices, not recorded decisions. Source: <a href="https://islamicceramics.ashmolean.org/Fatimids/history.htm" target="_blank" rel="noopener noreferrer">Ashmolean Museum</a>.</p>
                   <div className="reveal-actions">
-                    <PlayLink>Play the full episode</PlayLink>
-                    <a href="#early-access" className="text-link">Get invited to new journeys <Icon name="arrow" /></a>
+                    <PlayLink>Play the full case</PlayLink>
+                    <a href="#early-access" className="text-link">Get invited to new cases <Icon name="arrow" /></a>
                   </div>
                 </div> : null}
               </>}
@@ -243,39 +279,46 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* Journeys timeline */}
+      {/* Periods and cases */}
       <section id="journeys" className="section journeys" aria-labelledby="journeys-title">
         <div className="section-head">
-          <span className="eyebrow">Journeys</span>
-          <h2 id="journeys-title">Two cities.<br /><em>Two beginnings.</em></h2>
-          <p>Each journey is a short episode built around one founding moment and the people living through it.</p>
+          <span className="eyebrow">Periods</span>
+          <h2 id="journeys-title">From the Umayyads<br /><em>to the Ottomans.</em></h2>
+          <p>Choose a period, then a case. Each case is a short episode built around one decision and the people living through it. {say(caseCount)} cases are playable now, in {say(openPeriods).toLowerCase()} periods.</p>
         </div>
-        <ol className="timeline">
-          {journeys.map(j => <li key={j.year} className="journey">
-            <span className="year" aria-hidden="true">{j.year}</span>
-            <div className="journey-body">
-              <span className="journey-meta">{j.era} · <span className={`status${j.status === 'Playable' ? ' live' : ''}`}>{j.status}</span></span>
-              <h3>{j.city} · {j.year} CE<span>{j.title}</span></h3>
-              <p>{j.body}</p>
-              <PlayLink className="text-link">Play in your browser</PlayLink>
+        <div className="periods">
+          {periods.filter(p => p.cases.length).map(p => <article key={p.id} className={`period${p.cases.length > 2 ? ' wide' : ''}`} aria-labelledby={`period-${p.id}`}>
+            <div className="period-tile" style={tileStyle(p.palette)}>
+              <span className="period-years">{p.years}</span>
+              <h3 id={`period-${p.id}`}>{p.name}</h3>
+              <span className="period-count">{p.cases.length} {p.cases.length === 1 ? 'case' : 'cases'}</span>
             </div>
-          </li>)}
-          <li className="journey next">
-            <span className="year" aria-hidden="true">?</span>
-            <div className="journey-body">
-              <span className="journey-meta">Next journey · Not yet chosen</span>
-              <h3>Where should we go next?</h3>
-              <p>Tell us which history you would like to explore when you join the playtest list.</p>
-              <a href="#early-access" className="text-link">Vote with your signup <Icon name="arrow" /></a>
-            </div>
-          </li>
-        </ol>
+            <ol className="cases">
+              {p.cases.map((c, i) => <li key={c.title}>
+                <span className="case-meta">Case {i + 1} · {c.city} · {c.year}{c.draft ? ' · Draft' : ''}</span>
+                <strong>{c.title}</strong>
+                <p>{c.body}</p>
+              </li>)}
+            </ol>
+          </article>)}
+        </div>
+        <div className="soon">
+          <h3>Coming soon</h3>
+          <ul className="soon-tiles">
+            {periods.filter(p => !p.cases.length).map(p => <li key={p.id} style={tileStyle(p.palette, .22)}><strong>{p.name}</strong><span>{p.years}</span></li>)}
+          </ul>
+        </div>
+        <div className="periods-actions">
+          <PlayLink>Play in your browser</PlayLink>
+          <a href="#early-access" className="text-link">Tell us which period to open next <Icon name="arrow" /></a>
+        </div>
+        <p className="fine">Draft cases are sourced but still need specialist review. Only Cairo has artwork so far; the patterns are decorative, not historical designs.</p>
       </section>
 
       {/* How it works */}
       <section className="section how" aria-labelledby="how-title">
         <div className="section-head center">
-          <span className="eyebrow">How an episode works</span>
+          <span className="eyebrow">How a case works</span>
           <h2 id="how-title">A few minutes inside<br /><em>a turning point.</em></h2>
         </div>
         <ol className="steps">
@@ -299,17 +342,17 @@ export default function Landing() {
             <div className="source-groups">
               {sources.map(g => <div key={g.group}><h3>{g.group}</h3><ul>{g.items.map(s => <li key={s.url}><a href={s.url} target="_blank" rel="noopener noreferrer">{s.name}</a></li>)}</ul></div>)}
             </div>
-            <p className="fine">These are introductory sources. Arabic primary-source research and specialist review are still to come. The artwork is an artistic interpretation, not a reconstruction.</p>
+            <p className="fine">These are introductory sources; each case lists its own, including Wikipedia articles for finer details. Arabic primary-source research and specialist review are still to come. The Cairo artwork is an artistic interpretation, not a reconstruction.</p>
           </details>
         </div>
       </section>
 
       {/* Waitlist */}
-      <section id="early-access" className="waitlist" ref={signupRef} tabIndex={-1} aria-labelledby="waitlist-title">
+      <section id="early-access" className="waitlist" ref={signupRef} tabIndex={-1} aria-labelledby="waitlist-title" style={tileStyle(periods[1].palette, .22)}>
         <div className="waitlist-copy">
           <span className="eyebrow">Playtest list</span>
           <h2 id="waitlist-title">Help shape<br /><em>the next chapter.</em></h2>
-          <p>Get invitations to playtest new episodes, and occasional updates as Chronicle develops.</p>
+          <p>Get invitations to playtest new cases and periods, and occasional updates as Chronicle develops.</p>
           <p className="fine">Free · No account or payment details · No release date announced yet</p>
         </div>
         <div className="signup-card">
@@ -341,7 +384,7 @@ export default function Landing() {
               {Object.entries(utm).map(([key, value]) => <input key={key} type="hidden" name={`metadata__${key}`} value={value} />)}
               {choice !== null ? <input type="hidden" name="metadata__sample_choice" value={choices[choice].title} /> : null}
               <label className="consent"><input type="checkbox" required /><span>Email me playtest invitations and occasional Chronicle updates. <a href="/privacy/">How we use your information</a>.</span></label>
-              <button className="button gold wide" type="submit">Join the playtest list</button>
+              <button className="button primary wide" type="submit">Join the playtest list</button>
               <p className="fine form-note">Signups are handled by Buttondown and open in a new tab.</p>
             </form>}
         </div>
@@ -372,7 +415,7 @@ export default function Landing() {
 
     <div className="mobile-bar">
       <PlayLink>Play now</PlayLink>
-      <a href="#early-access" className="button ghost">Join list</a>
+      <a href="#early-access" className="button outline">Join list</a>
     </div>
   </>;
 }
