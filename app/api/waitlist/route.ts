@@ -1,5 +1,5 @@
 import {env} from 'cloudflare:workers';
-const interests=new Set(['','Cairo and the medieval Islamic world','Ancient Egypt','Ancient Rome','Medieval Europe','Other world histories','Here for the choices']);
+const interests=new Set(['','Cairo and the medieval Islamic world','Baghdad and the Abbasid world','Ancient Egypt','Ancient Rome','Medieval Europe','Other world histories','Here for the choices']);
 const choiceTitles=new Set(['Build a visible new capital','Strengthen the connections','Hear more voices first']);
 const clip=(v:unknown,max=120)=>typeof v==='string'?v.slice(0,max).replace(/[\x00-\x1f]/g,''):null;
 const reply=(body:unknown,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store'}});
