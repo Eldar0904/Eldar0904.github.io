@@ -264,7 +264,7 @@ export default function Landing() {
           </div>
           <figure className="phone">
             <div className="phone-frame">
-              <img src="/assets/app-home.webp" alt="The Chronicle app’s Journey screen, showing the Dome of the Rock case on a green patterned tile, with a Begin your story button" width={750} height={1560} />
+              <img src="/assets/app-home.webp" alt="The Chronicle app’s Journey screen, showing the Dome of the Rock case on a green patterned tile with a Begin your story button, and below it a choice of worlds, starting with the Islamic world" width={750} height={1560} />
             </div>
             <figcaption>The browser preview as it runs today</figcaption>
           </figure>
