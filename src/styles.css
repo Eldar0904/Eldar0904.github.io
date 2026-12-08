@@ -154,8 +154,18 @@ svg { width: 20px; height: 20px; flex-shrink: 0; }
 .cases p { font-size: 15px; color: var(--muted); }
 
 .soon { margin-top: 36px; }
-.soon h3 { font: 600 13px var(--sans); letter-spacing: 1.4px; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
-.soon-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.subhead { font: 600 13px var(--sans); letter-spacing: 1.4px; text-transform: uppercase; color: var(--muted); margin: 0 0 14px; }
+/* Era timeline: open eras are solid green, coming-soon eras are dashed. */
+.eras { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 0 0 40px; padding: 0; list-style: none; }
+.eras li { display: grid; gap: 4px; align-content: start; padding: 18px; border-radius: 14px; border: 2px dashed #1d2b3a33; background: var(--card); }
+.eras li.open { border: 2px solid var(--green); background: var(--green); color: var(--cream); }
+.eras strong { font: 400 20px/1.25 var(--serif); }
+.era-years { font-size: 13px; opacity: .8; }
+.era-count { font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
+.eras li.open .era-count { color: #d9b45a; }
+.era-powers { font-size: 13px; line-height: 1.5; color: var(--muted); margin-top: 4px; }
+.eras li.open .era-powers { color: #f6ecd2cc; }
+.soon-tiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
 .soon-tiles li { display: grid; gap: 2px; align-content: end; min-height: 96px; padding: 16px; border-radius: 14px; opacity: .8; border: 2px dashed #1d2b3a33; }
 .soon-tiles strong { font: 400 19px/1.2 var(--serif); }
 .soon-tiles span { font-size: 13px; }
@@ -248,7 +258,8 @@ details[open] > summary::after { content: '−'; }
   .hero::before { background: linear-gradient(180deg, #1d5c4a 0%, #1d5c4a 56%, #1d5c4a00 72%); }
   .phone { justify-self: start; }
   .steps { grid-template-columns: 1fr 1fr; }
-  .soon-tiles { grid-template-columns: 1fr 1fr; }
+  .soon-tiles { grid-template-columns: 1fr 1fr 1fr; }
+  .eras { grid-template-columns: 1fr 1fr; }
   .source-groups { grid-template-columns: 1fr 1fr; }
   .waitlist { gap: 40px; }
 }
@@ -289,6 +300,9 @@ details[open] > summary::after { content: '−'; }
   .period.wide .cases { grid-template-columns: 1fr; }
   .period.wide .cases li:nth-last-child(2) { border-bottom: 1px solid var(--line); }
   .soon-tiles li { min-height: 84px; padding: 14px; }
+  .soon-tiles { grid-template-columns: 1fr 1fr; }
+  .eras { grid-template-columns: 1fr; }
+  .eras li { padding: 16px; }
   .soon-tiles strong { font-size: 17px; }
   .periods-actions .button { width: 100%; }
 

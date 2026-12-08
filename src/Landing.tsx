@@ -56,30 +56,49 @@ function patternUrl(kind: Palette['pattern'], color: string, strength = .35) {
 const tileStyle = (p: Palette, strength?: number) => ({backgroundColor: p.tile, backgroundImage: patternUrl(p.pattern, p.accent, strength), color: p.ink});
 
 type Case = {city: string; year: string; title: string; body: string; draft: boolean};
-type Period = {id: string; name: string; years: string; palette: Palette; cases: Case[]};
+type Power = {id: string; name: string; years: string; era: string; palette: Palette; cases: Case[]};
 
-/** The periods and cases in the app, in historical order. Periods without cases are "coming soon". */
-const periods: Period[] = [
-  {id: 'umayyad', name: 'Umayyad Caliphate', years: '661–750', palette: {tile: '#1d5c4a', ink: '#f6ecd2', accent: '#d9b45a', pattern: 'star'}, cases: [
+/**
+ * Mirrors the app's Journey tab (content/index.ts in chronicle-history):
+ * world → era → power → case. Keep it in step with the app.
+ * Era boundaries are a way to browse, not a historical claim.
+ */
+/** The Islamic world's eras, with the powers the app lists in each (a power appears in every era it overlaps by 20 years or more). */
+const eras = [
+  {id: 'first-caliphates', name: 'The first caliphates', years: '610–750', powers: ['Rashidun', 'Umayyad']},
+  {id: 'abbasid-age', name: 'The Abbasid age and its rivals', years: '750–1050', powers: ['Abbasid', 'Umayyads of Córdoba', 'Samanid', 'Fatimid', 'Buyid']},
+  {id: 'turks-crusaders', name: 'Turks, Crusaders and Berber empires', years: '1050–1250', powers: ['Abbasid', 'Fatimid', 'Seljuk', 'Almoravid', 'Almohad', 'Ghurid', 'Ayyubid', 'Delhi Sultanate']},
+  {id: 'after-mongols', name: 'After the Mongols', years: '1250–1500', powers: ['Delhi Sultanate', 'Nasrid Granada', 'Mali', 'Mamluk', 'Ilkhanate', 'Ottoman', 'Timurid', 'Songhay']},
+  {id: 'gunpowder', name: 'The gunpowder empires', years: '1500–1800', powers: ['Delhi Sultanate', 'Mali', 'Ottoman', 'Songhay', 'Safavid', 'Mughal']},
+  {id: 'reform', name: 'Reform and the end of empire', years: '1800–1924', powers: ['Ottoman', 'Mughal', 'Qajar', 'Egypt under Muhammad Ali’s dynasty']},
+];
+
+/** The powers that have playable cases, in historical order. */
+const powers: Power[] = [
+  {id: 'umayyad', name: 'Umayyad Caliphate', years: '661–750', era: 'first-caliphates', palette: {tile: '#1d5c4a', ink: '#f6ecd2', accent: '#d9b45a', pattern: 'star'}, cases: [
     {city: 'Jerusalem', year: '691', title: 'The Dome of the Rock', body: 'A caliph builds in a city of churches. What should the building say, and to whom?', draft: true},
     {city: 'Damascus', year: '696–699', title: 'Coins without pictures', body: 'Should money carry a ruler’s figure, familiar old designs, or only words?', draft: true},
     {city: 'Damascus', year: 'c. 700', title: 'The language of the records', body: 'Switch government records to Arabic, and decide what happens to the clerks.', draft: true},
     {city: 'Damascus', year: '706', title: 'The Great Mosque', body: 'A capital’s great mosque, on a site Christians still use.', draft: true},
   ]},
-  {id: 'abbasid', name: 'Abbasid Caliphate', years: '750–1258', palette: {tile: '#262422', ink: '#efe2bf', accent: '#c9a45c', pattern: 'diamond'}, cases: [
+  {id: 'abbasid', name: 'Abbasid Caliphate', years: '750–1258', era: 'abbasid-age', palette: {tile: '#262422', ink: '#efe2bf', accent: '#c9a45c', pattern: 'diamond'}, cases: [
     {city: 'Baghdad', year: '762', title: 'The Round City', body: 'Advise al-Manṣūr on a new capital, built to show that a dynasty had come to stay. Walls or room to grow?', draft: true},
   ]},
-  {id: 'fatimid', name: 'Fatimid Caliphate', years: '909–1171', palette: {tile: '#eef3ec', ink: '#174a3c', accent: '#2f7a62', pattern: 'ring'}, cases: [
+  {id: 'fatimid', name: 'Fatimid Caliphate', years: '909–1171', era: 'abbasid-age', palette: {tile: '#eef3ec', ink: '#174a3c', accent: '#2f7a62', pattern: 'ring'}, cases: [
     {city: 'Cairo', year: '969', title: 'The founding', body: 'Weigh a new seat of power against the busy city of Fustat beside it.', draft: false},
   ]},
-  {id: 'seljuk', name: 'Seljuk Empire', years: '1037–1194', palette: {tile: '#1f6f74', ink: '#f4ead6', accent: '#8fd3cf', pattern: 'star'}, cases: []},
-  {id: 'ayyubid', name: 'Ayyubid Sultanate', years: '1171–1260', palette: {tile: '#c99a45', ink: '#2b1d0e', accent: '#7a5520', pattern: 'diamond'}, cases: []},
-  {id: 'mamluk', name: 'Mamluk Sultanate', years: '1250–1517', palette: {tile: '#3a3f4a', ink: '#f1e7d2', accent: '#d0b07a', pattern: 'ring'}, cases: []},
-  {id: 'ottoman', name: 'Ottoman Empire', years: 'c. 1300–1922', palette: {tile: '#1f4f8f', ink: '#f5efe3', accent: '#e0665a', pattern: 'star'}, cases: []},
 ];
-const UMAYYAD = periods[0].palette;
-const caseCount = periods.reduce((n, p) => n + p.cases.length, 0);
-const openPeriods = periods.filter(p => p.cases.length).length;
+
+/** Worlds listed in the app as coming soon. */
+const otherWorlds = ['Byzantium', 'Imperial China', 'Medieval Europe', 'African kingdoms', 'The Americas'];
+/** The app's neutral look for things that are not open yet. */
+const SOON: Palette = {tile: '#e7dfcf', ink: '#3d3a33', accent: '#a8916a', pattern: 'star'};
+
+const UMAYYAD = powers[0].palette;
+const ABBASID = powers[1].palette;
+const casesInEra = (id: string) => powers.filter(m => m.era === id).reduce((n, m) => n + m.cases.length, 0);
+const caseCount = powers.reduce((n, m) => n + m.cases.length, 0);
+const openEras = eras.filter(e => casesInEra(e.id)).length;
 const WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
 /** Small counts spelled out, as at the start of a sentence. */
 const say = (n: number) => WORDS[n] ?? String(n);
@@ -119,23 +138,35 @@ const sources = [
 
 /** Sent to Buttondown as a tag. Buttondown creates a tag the first time it sees one. */
 const interests = [
-  {value: 'The Umayyads', label: 'The Umayyads: Damascus and Jerusalem'},
-  {value: 'Baghdad and the Abbasid world', label: 'Baghdad and the Abbasid world'},
-  {value: 'Cairo and the medieval Islamic world', label: 'Cairo and the Fatimids'},
-  {value: 'Seljuks, Ayyubids and Mamluks', label: 'Seljuks, Ayyubids and Mamluks'},
-  {value: 'The Ottoman Empire', label: 'The Ottoman Empire'},
-  {value: 'Ancient Egypt', label: 'Ancient Egypt'},
-  {value: 'Ancient Rome', label: 'Ancient Rome'},
-  {value: 'Medieval Europe', label: 'Medieval Europe'},
-  {value: 'Other world histories', label: 'Other world histories'},
-  {value: 'Here for the choices', label: 'I’m here for the choices'},
+  {group: 'The Islamic world', options: [
+    {value: 'The Umayyads', label: 'The Umayyads: Damascus and Jerusalem'},
+    {value: 'Baghdad and the Abbasid world', label: 'Baghdad and the Abbasid world'},
+    {value: 'Cairo and the medieval Islamic world', label: 'Cairo and the Fatimids'},
+    {value: 'Seljuks, Ayyubids and Mamluks', label: 'Seljuks, Ayyubids and Mamluks'},
+    {value: 'al-Andalus and North Africa', label: 'al-Andalus and North Africa'},
+    {value: 'The Ottoman Empire', label: 'The Ottoman Empire'},
+    {value: 'Safavids and Mughals', label: 'Safavids and Mughals'},
+  ]},
+  {group: 'Other worlds', options: [
+    {value: 'Byzantium', label: 'Byzantium'},
+    {value: 'Imperial China', label: 'Imperial China'},
+    {value: 'Medieval Europe', label: 'Medieval Europe'},
+    {value: 'African kingdoms', label: 'African kingdoms'},
+    {value: 'The Americas', label: 'The Americas'},
+    {value: 'Ancient Egypt', label: 'Ancient Egypt'},
+    {value: 'Ancient Rome', label: 'Ancient Rome'},
+    {value: 'Other world histories', label: 'Other world histories'},
+  ]},
+  {group: 'Anything', options: [
+    {value: 'Here for the choices', label: 'I’m here for the choices'},
+  ]},
 ];
 
 const faqs: {q: string; a: ReactNode}[] = [
   {q: 'Is this a game or a history lesson?', a: 'A story you take part in. You make decisions inside a real historical moment, then compare your thinking with the record. The learning comes from the comparison.'},
   {q: 'Do I need to know history already?', a: 'No. Each case gives you the context you need. Curiosity is enough.'},
-  {q: 'Can I play it now?', a: <>Yes. The <a href={APP_URL} target="_blank" rel="noopener noreferrer">browser preview</a> has six cases in three periods: four draft Umayyad cases, a draft Baghdad case and Cairo. Pick a period, then a case, and play them in any order. On iPhone, open it in Safari and add it to your Home Screen. Character animation, artwork for most cases and the full app are still in development.</>},
-  {q: 'Which periods come next?', a: 'The Seljuks, Ayyubids, Mamluks and Ottomans are listed as coming soon, in no fixed order. Tell us in the signup form which one you would like to explore. It shapes what we research next.'},
+  {q: 'Can I play it now?', a: <>Yes. The <a href={APP_URL} target="_blank" rel="noopener noreferrer">browser preview</a> has six cases in the Islamic world: four draft Umayyad cases, a draft Baghdad case and Cairo. Pick an era, then a power and a case, and play them in any order. On iPhone, open it in Safari and add it to your Home Screen. Character animation, artwork for most cases and the full app are still in development.</>},
+  {q: 'What comes next?', a: 'More powers across all six eras of the Islamic world, from the Rashidun to the Ottomans, and new worlds: Byzantium, Imperial China, Medieval Europe, African kingdoms and the Americas are listed as coming soon, in no fixed order. Tell us in the signup form which one you would like to explore. It shapes what we research next.'},
   {q: 'When will it launch, and what will it cost?', a: 'No release date, platforms or pricing have been announced. Joining the list is free and commits you to nothing.'},
 ];
 
@@ -210,7 +241,7 @@ export default function Landing() {
       <button className="menu-toggle" aria-label="Toggle navigation" aria-expanded={menu} aria-controls="main-navigation" onClick={() => setMenu(!menu)}>{menu ? 'Close' : 'Menu'}</button>
       <nav id="main-navigation" className={menu ? 'open' : ''} aria-label="Main navigation">
         <a href="#try" onClick={close}>Try a choice</a>
-        <a href="#journeys" onClick={close}>Periods</a>
+        <a href="#journeys" onClick={close}>Eras</a>
         <a href="#approach" onClick={close}>Our approach</a>
         <a href="#early-access" onClick={close}>Playtest list</a>
         <PlayLink className="nav-cta">Play now</PlayLink>
@@ -224,7 +255,7 @@ export default function Landing() {
           <div className="hero-copy">
             <span className="eyebrow">An interactive history adventure</span>
             <h1 id="hero-title">Step into history.<br />Face the choices.<br /><em>Discover what really happened.</em></h1>
-            <p className="lead">Choose a period, from the Umayyads to the Ottomans, and stand inside one of its turning points. Weigh the advice, make the call, then see how your thinking compares with the historical record.</p>
+            <p className="lead">Choose an era of the Islamic world, from the Umayyads to the Ottomans, and stand inside one of its turning points. Weigh the advice, make the call, then see how your thinking compares with the historical record.</p>
             <div className="hero-actions">
               <PlayLink className="button light" />
               <a href="#early-access" className="button outline-light">Join the playtest list</a>
@@ -279,17 +310,26 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* Periods and cases */}
+      {/* Worlds, eras and cases */}
       <section id="journeys" className="section journeys" aria-labelledby="journeys-title">
         <div className="section-head">
-          <span className="eyebrow">Periods</span>
-          <h2 id="journeys-title">From the Umayyads<br /><em>to the Ottomans.</em></h2>
-          <p>Choose a period, then a case. Each case is a short episode built around one decision and the people living through it. {say(caseCount)} cases are playable now, in {say(openPeriods).toLowerCase()} periods.</p>
+          <span className="eyebrow">Worlds and eras</span>
+          <h2 id="journeys-title">Starting in the Islamic world.<br /><em>More worlds to come.</em></h2>
+          <p>Choose a world, then an era, then a power and one of its cases. Each case is a short episode built around one decision and the people living through it. {say(caseCount)} cases are playable now, in {say(openEras).toLowerCase()} of the Islamic world’s six eras.</p>
         </div>
+        <ol className="eras" aria-label="Eras of the Islamic world">
+          {eras.map(e => {const n = casesInEra(e.id); return <li key={e.id} className={n ? 'open' : undefined}>
+            <span className="era-years">{e.years}</span>
+            <strong>{e.name}</strong>
+            <span className="era-count">{n ? `${n} ${n === 1 ? 'case' : 'cases'}` : 'Coming soon'}</span>
+            <span className="era-powers">{e.powers.join(' · ')}</span>
+          </li>})}
+        </ol>
+        <h3 className="subhead">Playable now</h3>
         <div className="periods">
-          {periods.filter(p => p.cases.length).map(p => <article key={p.id} className={`period${p.cases.length > 2 ? ' wide' : ''}`} aria-labelledby={`period-${p.id}`}>
+          {powers.map(p => <article key={p.id} className={`period${p.cases.length > 2 ? ' wide' : ''}`} aria-labelledby={`period-${p.id}`}>
             <div className="period-tile" style={tileStyle(p.palette)}>
-              <span className="period-years">{p.years}</span>
+              <span className="period-years">{eras.find(e => e.id === p.era)!.name} · {p.years}</span>
               <h3 id={`period-${p.id}`}>{p.name}</h3>
               <span className="period-count">{p.cases.length} {p.cases.length === 1 ? 'case' : 'cases'}</span>
             </div>
@@ -303,16 +343,16 @@ export default function Landing() {
           </article>)}
         </div>
         <div className="soon">
-          <h3>Coming soon</h3>
+          <h3 className="subhead">Other worlds, coming soon</h3>
           <ul className="soon-tiles">
-            {periods.filter(p => !p.cases.length).map(p => <li key={p.id} style={tileStyle(p.palette, .22)}><strong>{p.name}</strong><span>{p.years}</span></li>)}
+            {otherWorlds.map(w => <li key={w} style={tileStyle(SOON, .22)}><strong>{w}</strong><span>Coming soon</span></li>)}
           </ul>
         </div>
         <div className="periods-actions">
           <PlayLink>Play in your browser</PlayLink>
-          <a href="#early-access" className="text-link">Tell us which period to open next <Icon name="arrow" /></a>
+          <a href="#early-access" className="text-link">Tell us which history to open next <Icon name="arrow" /></a>
         </div>
-        <p className="fine">Draft cases are sourced but still need specialist review. Only Cairo has artwork so far; the patterns are decorative, not historical designs.</p>
+        <p className="fine">Eras are a way to browse, not a historical verdict; historians draw these lines differently. Draft cases are sourced but still need specialist review. Only Cairo has artwork so far; the patterns are decorative, not historical designs.</p>
       </section>
 
       {/* How it works */}
@@ -348,11 +388,11 @@ export default function Landing() {
       </section>
 
       {/* Waitlist */}
-      <section id="early-access" className="waitlist" ref={signupRef} tabIndex={-1} aria-labelledby="waitlist-title" style={tileStyle(periods[1].palette, .22)}>
+      <section id="early-access" className="waitlist" ref={signupRef} tabIndex={-1} aria-labelledby="waitlist-title" style={tileStyle(ABBASID, .22)}>
         <div className="waitlist-copy">
           <span className="eyebrow">Playtest list</span>
           <h2 id="waitlist-title">Help shape<br /><em>the next chapter.</em></h2>
-          <p>Get invitations to playtest new cases and periods, and occasional updates as Chronicle develops.</p>
+          <p>Get invitations to playtest new cases, eras and worlds, and occasional updates as Chronicle develops.</p>
           <p className="fine">Free · No account or payment details · No release date announced yet</p>
         </div>
         <div className="signup-card">
@@ -379,7 +419,7 @@ export default function Landing() {
               {/* Only sent as a tag when a setting is chosen. */}
               <select id="interest" name={interest ? 'tag' : undefined} value={interest} onChange={e => setInterest(e.target.value)}>
                 <option value="">Choose a setting</option>
-                {interests.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+                {interests.map(g => <optgroup key={g.group} label={g.group}>{g.options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}</optgroup>)}
               </select>
               {Object.entries(utm).map(([key, value]) => <input key={key} type="hidden" name={`metadata__${key}`} value={value} />)}
               {choice !== null ? <input type="hidden" name="metadata__sample_choice" value={choices[choice].title} /> : null}

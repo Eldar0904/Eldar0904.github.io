@@ -38,4 +38,4 @@ Buttondown's docs say custom subscribe-form fields may need to be defined in its
 - `privacy/index.html`: the playtest list privacy notice.
 - `public/assets/`: the app screenshot (`app-home.webp`, taken from the live app at 500 × 1040, scale 1.5) and the Cairo artwork used as the link-preview image. The Cairo artwork is an artistic interpretation, not a checked reconstruction.
 
-The page uses the app's "tiles of empire" look: a light page, with each period's colours and decorative pattern in `periods` at the top of `src/Landing.tsx`. Keep those palettes and the list of cases in step with `content/index.ts` in the app repository.
+The page uses the app's "tiles of empire" look: a light page, with each power's colours and decorative pattern. The Eras section mirrors the app's Journey tab (world → era → power → case): `eras`, `powers` and `otherWorlds` at the top of `src/Landing.tsx`. Keep them, their palettes and the list of cases in step with `content/index.ts` in the app repository. Each era lists the powers the app shows in it (every power that overlaps the era by 20 years or more).
