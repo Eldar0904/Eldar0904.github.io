@@ -42,4 +42,5 @@ The page uses the app's "tiles of empire" look: a light page, with each power's 
 
 ## Other pages hosted here
 
-- `public/nannies/`: the landing page and social images for Ақжүрек (Aqjurek), a nanny directory for Kazakhstan, served at https://eldar0904.github.io/nannies/. Vite copies `public/` into the site unchanged. The source lives in the Eldar0904/nanny-listing-app-for-kazakhstan repository (`docs/`); copy changes from there.
+- `public/aqjurek/`: the landing page, logos and social images for Ақжүрек (Aqjurek), a nanny directory for Kazakhstan, served at https://eldar0904.github.io/aqjurek/. Vite copies `public/` into the site unchanged. The source lives in the Eldar0904/aqjurek repository (`docs/`); copy changes from there.
+- `public/nannies/`: the old address. Its page redirects to /aqjurek/; its images stay so older links keep working.

@@ -1,0 +1,64 @@
+AQJUREK (АҚЖҮРЕК) — SOCIAL KIT
+Няни Казахстана / Қазақстандағы бала күтушілер. Ақжүрек means "kind heart".
+Nothing has been posted. The example profile "Айгерім" on the family post is a sample, labelled on the graphic.
+Kazakh text needs a native speaker's check before posting.
+
+FILES
+- feed-families-kk.png / feed-families-ru.png — 1080×1350 feed post for parents
+- feed-nannies-kk.png / feed-nannies-ru.png — 1080×1350 feed post to recruit nannies
+- story-kk.png / story-ru.png — 1080×1920 Story; add Instagram's link sticker in the dashed box
+- og-image.png — 1200×630 link preview for the landing page
+
+LINK FOR POSTS
+The landing page: https://eldar0904.github.io/aqjurek/
+(Open the catalog itself only by invitation during the pilot.)
+
+────────────────────────
+1. FAMILIES — FEED POST
+
+KK caption:
+Балаңызға сенімді күтуші керек пе? 👶🎒
+«Ақжүрек» каталогында тек Қазақстанда жұмыс істейтін бала күтушілер бар: сәбилерден бастауыш сынып оқушыларына дейін.
+Қаланы, тілді, баланың жасын және қажет көмекті таңдаңыз да, күтушімен тікелей хабарласыңыз. Делдал да, комиссия да жоқ.
+Сілтеме профильде.
+
+RU caption:
+Ищете надёжную няню? 👶🎒
+В каталоге «Ақжүрек» только няни, которые работают в Казахстане: для младенцев, дошкольников и младших школьников.
+Выберите город, язык, возраст ребёнка и нужную помощь и свяжитесь с няней напрямую. Без посредников и комиссий.
+Ссылка в профиле.
+
+Alt text (KK): Көк фондағы постер: «Балаңызға сенімді күтуші: өз қалаңыздан». Төменде тау мен дала аясында күтуші мен екі бала және үлгі анкета.
+Alt text (RU): Голубой постер: «Надёжная няня для ребёнка: в вашем городе». Внизу няня с двумя детьми на фоне гор и степи и пример анкеты.
+
+────────────────────────
+2. NANNIES — FEED POST
+
+KK caption:
+Бала күтушісіз бе? Анкетаңызды тегін жариялаңыз.
+✔ Тек Қазақстандағы күтушілер
+✔ Анкетаны өзіңіз толтырасыз, өзгертесіз, өшіресіз
+✔ Отбасылар сізге тікелей жазады
+Анкета қосу үшін бізге директке жазыңыз: пилоттық кезеңде шақыру жібереміз.
+
+RU caption:
+Вы няня? Разместите анкету бесплатно.
+✔ Только няни Казахстана
+✔ Анкету вы заполняете, меняете и удаляете сами
+✔ Родители пишут вам напрямую
+Чтобы добавить анкету, напишите нам в директ: в пилотной версии мы отправим приглашение.
+
+Alt text (KK): Сары фондағы постер: «Анкетаңызды тегін жариялаңыз» және төрт артықшылық тізімі.
+Alt text (RU): Жёлтый постер: «Разместите анкету бесплатно» и список из четырёх преимуществ.
+
+────────────────────────
+3. STORY
+
+On the graphic: the question about after-school care, three tasks (school pickup, homework, clubs), "find a nanny in your city".
+When posting: put Instagram's link sticker in the dashed box, linking to the landing page. Optional poll sticker:
+KK: «Мектептен кейін балаңызға кім қарайды?» — «Әжесі» / «Күтуші керек»
+RU: «Кто присматривает за ребёнком после школы?» — «Бабушка» / «Нужна няня»
+
+────────────────────────
+HOW TO REBUILD THE IMAGES
+Edit socials-src/post.html, then run: node socials-src/render.js
