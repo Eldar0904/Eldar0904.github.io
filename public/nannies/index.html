@@ -9,7 +9,8 @@
 <meta property="og:description" content="Қала, тіл, баланың жасы және қажет көмек бойынша күтуші табыңыз. Найдите няню по городу, языку, возрасту ребёнка и нужной помощи.">
 <meta property="og:image" content="https://eldar0904.github.io/nannies/socials/og-image.png">
 <meta property="og:type" content="website">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2300a3c4'/%3E%3Cpath d='M32 50 C14 38 8 27 15 19 C21 12 29 15 32 21 C35 15 43 12 49 19 C56 27 50 38 32 50Z' fill='white'/%3E%3Cpath d='M0 54 C20 48 44 50 64 46 V64 H0Z' fill='%23fec50c'/%3E%3C/svg%3E">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -32,7 +33,7 @@ img,svg{max-width:100%}
 nav{position:sticky;top:0;z-index:5;background:var(--sky);color:#fff}
 nav .in{display:flex;align-items:center;gap:16px;min-height:64px}
 .logo{display:flex;align-items:center;gap:10px;font:700 17px Montserrat,sans-serif;text-decoration:none;margin-right:auto}
-.logo svg{flex:none}
+.logo svg{flex:none;border-radius:9px;box-shadow:0 0 0 2px #ffffff80}
 .links{display:flex;gap:18px;font-weight:700;font-size:15px}
 .links a{text-decoration:none;opacity:.92}
 .lng{display:flex;gap:4px}
@@ -72,13 +73,13 @@ section h2{font-size:clamp(28px,3.6vw,42px);margin-bottom:14px;max-width:20em}
 .step p{margin:0;color:var(--mute)}
 
 /* ages band */
-.ages{background:var(--gold);color:var(--goldink)}
-.ages .sub{color:#5a4600}
+.ages{background:var(--pale);color:var(--ink)}
+.ages .sub{color:var(--mute)}
 .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:14px;margin-bottom:28px}
-.age{background:#fff8dc;border-radius:18px;padding:18px}
-.age b{display:block;font:700 22px Montserrat,sans-serif;margin-bottom:4px}
+.age{background:#fff;border-radius:18px;padding:18px}
+.age b{display:block;font:700 22px Montserrat,sans-serif;margin-bottom:4px;color:var(--deep)}
 .tasks{display:flex;flex-wrap:wrap;gap:10px;padding:0;margin:0;list-style:none}
-.tasks li{background:var(--goldink);color:#fff;border-radius:99px;padding:9px 16px;font-weight:700}
+.tasks li{background:var(--deep);color:#fff;border-radius:99px;padding:9px 16px;font-weight:700}
 
 /* nannies */
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
@@ -119,7 +120,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-betwe
 </head>
 <body>
 <nav><div class="in">
- <a class="logo" href="#top"><svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#fff"/><path d="M32 50 C14 38 8 27 15 19 C21 12 29 15 32 21 C35 15 43 12 49 19 C56 27 50 38 32 50Z" fill="#00a3c4"/><path d="M0 54 C20 48 44 50 64 46 V64 H0Z" fill="#fec50c"/></svg><span data-t="brand">Ақжүрек</span></a>
+ <a class="logo" href="#top"><svg width="38" height="38" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#00a3c4"/><circle cx="80" cy="20" r="8.5" fill="#fec50c"/><g transform="translate(14 16) scale(.72)"><path d="M50 86 C31 71 12 57 12 38 C12 24 22 15 32 15 C42 15 48 23 48 32 C48 40 41 45 35 41 C30 38 31 31 36 30" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 86 C31 71 12 57 12 38 C12 24 22 15 32 15 C42 15 48 23 48 32 C48 40 41 45 35 41 C30 38 31 31 36 30" transform="translate(100 0) scale(-1 1)" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span data-t="brand">Ақжүрек</span></a>
  <div class="links"><a href="#families" data-t="nFam">Отбасыларға</a><a href="#help" data-t="nHelp">Көмек түрлері</a><a href="#nannies" data-t="nNan">Күтушілерге</a><a href="#faq" data-t="nFaq">Сұрақтар</a></div>
  <div class="lng" role="group" aria-label="Тіл / Язык"><button type="button" data-lang="kk" lang="kk" aria-pressed="true">Қаз</button><button type="button" data-lang="ru" lang="ru" aria-pressed="false">Рус</button></div>
 </div></nav>
@@ -137,12 +138,12 @@ footer .in{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-betwe
  <div class="scene">
   <svg viewBox="0 0 520 330" role="img" data-ta="art" aria-label="Тау мен дала аясында күтуші мен екі бала">
    <defs><linearGradient id="m1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9fbff"/><stop offset="1" stop-color="#9fe2ef"/></linearGradient>
-   <linearGradient id="st" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd84a"/><stop offset="1" stop-color="#e9a900"/></linearGradient></defs>
+   <linearGradient id="st" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c3dcae"/><stop offset="1" stop-color="#9cc48c"/></linearGradient></defs>
    <circle cx="120" cy="110" r="46" fill="#fec50c"/>
    <path d="M0 250 L70 170 L110 205 L180 115 L235 180 L270 150 L340 220 L400 140 L470 195 L520 160 L520 330 L0 330Z" fill="#7fd6e8"/>
    <path d="M180 115 L205 145 L190 140 L178 152 L165 135Z" fill="url(#m1)"/><path d="M400 140 L425 168 L410 162 L398 172 L386 158Z" fill="url(#m1)"/>
    <path d="M0 270 C120 245 240 260 330 250 C420 242 480 255 520 248 L520 330 L0 330Z" fill="url(#st)"/>
-   <path d="M0 296 C140 282 300 294 520 279 L520 330 L0 330Z" fill="#d89a00"/>
+   <path d="M0 296 C140 282 300 294 520 279 L520 330 L0 330Z" fill="#78a96d"/>
    <g fill="#0d2530">
     <circle cx="158" cy="226" r="11"/><path d="M143 274 q15-44 30 0z"/>
     <circle cx="186" cy="246" r="7"/><path d="M176 276 q10-27 20 0z"/>
